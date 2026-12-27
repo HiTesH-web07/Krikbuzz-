@@ -15,7 +15,7 @@ const bowl = async (n = 1, matchId = 'demo') => {
 const nextOver = async () => (await s.call('GET', '/api/matches/demo')).body.nextOver as { innings: number; over: number };
 
 beforeAll(async () => {
-  s = await boot({ RUN_SIMULATOR: 'false' }, { llm: fakeLlm((r) => (r.task === 'moderation' ? { block: /useless human/.test(r.user) } : null)) });
+  s = await boot({ RUN_SIMULATOR: 'false' }, { llm: fakeLlm((r) => (r.task === 'moderation' ? { results: JSON.parse(r.user).map((m: any) => ({ id: m.id, block: /useless human/.test(m.message) })) } : null)) });
 });
 afterAll(() => s.stop());
 
@@ -36,6 +36,14 @@ describe('auth', () => {
     expect((await s.call('POST', '/api/auth/signup', { email: 'a@test.dev', password: 'password123', name: 'X' })).status).toBe(409);
     expect((await s.call('POST', '/api/auth/login', { email: 'a@test.dev', password: 'wrong-pass' })).status).toBe(401);
     expect((await s.call('POST', '/api/auth/login', { email: 'ghost@test.dev', password: 'wrong-pass' })).status).toBe(401);
+  });
+  it('limits password guessing even when the caller fakes its address', async () => {
+    const codes = [];
+    for (let i = 0; i < 62; i++) {
+      codes.push((await fetch(`${s.base}/api/auth/login`, { method: 'POST', headers: { 'content-type': 'application/json', 'x-forwarded-for': `10.0.0.${i}` }, body: JSON.stringify({ email: 'target@test.dev', password: 'guess' }) })).status);
+    }
+    expect(codes.slice(0, 60).every((c) => c === 401)).toBe(true);
+    expect(codes.slice(60)).toEqual([429, 429]);
   });
   it('ignores a role sent at sign-up, and guards simulate', async () => {
     const sneaky = await s.call('POST', '/api/auth/signup', { email: 'sneaky@test.dev', password: 'password123', name: 'S', role: 'admin' });

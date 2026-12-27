@@ -147,6 +147,8 @@ export async function buildApp(cfg: Config, over: Overrides = {}) {
   app.post('/api/auth/login', async (req, reply) => {
     const b = parse(Login, req.body);
     await limit(reply, `login:${req.ip}:${b.email}`, 20, 5 * 60_000, 'Too many attempts. Try again in a few minutes.');
+    // The address can be spoofed through a proxy header, so each account has its own ceiling too.
+    await limit(reply, `login:${b.email}`, 60, 5 * 60_000, 'Too many attempts. Try again in a few minutes.');
     const found = await store.userByEmail(b.email);
     const ok = await verifyPassword(b.password, found?.hash ?? DUMMY_HASH);
     if (!found || !ok) return fail(401, 'bad_credentials', 'Wrong email or password.');

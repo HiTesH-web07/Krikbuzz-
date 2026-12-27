@@ -7,6 +7,8 @@ import type { Store } from './store';
 
 const RING = 600;
 const PAGE = 500;
+/** Balls are at most 2.8s apart, so one is overdue after this long. */
+const OVERDUE = 2850;
 /** A client this far behind is dropped; it reconnects and replays from its last seq. */
 const MAX_BUFFERED = 2_000_000;
 
@@ -19,7 +21,6 @@ class Room {
   private ring: { seq: number; ball: BallMessage; json: string }[] = [];
   lastSeq = 0;
   private work: Promise<unknown>;
-  private lastIngest = Date.now();
 
   constructor(readonly id: string, private store: Store) {
     this.work = store.recentBalls(id, RING).then((balls) => {
@@ -47,13 +48,13 @@ class Room {
   }
   /** Safety net for when pub/sub goes quiet while balls are still being bowled. */
   poll() {
-    if (Date.now() - this.lastIngest > 3500) void this.enqueue(() => this.backfill());
+    // Measured from when the last ball was bowled, so late balls do not push the next check back.
+    if (Date.now() - (this.ring.at(-1)?.ball.ts ?? 0) > OVERDUE) void this.enqueue(() => this.backfill());
   }
   private async backfill() {
     for (const b of await this.store.ballsSince(this.id, this.lastSeq, RING)) this.emit(b);
   }
   private emit(ball: BallMessage) {
-    this.lastIngest = Date.now();
     this.push(ball);
     const json = this.ring.at(-1)!.json;
     for (const c of this.clients) if (c.live && ball.seq > c.cursor) { send(c, json); c.cursor = ball.seq; }
@@ -121,7 +122,7 @@ export class Hub {
     bus.subscribe('presence', (p: { from: string; counts: Record<string, number> }) => this.others.set(p.from, { counts: p.counts, at: Date.now() }));
     this.timers.push(
       setInterval(() => this.heartbeat(), 20_000),
-      setInterval(() => { for (const r of this.rooms.values()) if (r.clients.size) r.poll(); }, 1000),
+      setInterval(() => { for (const r of this.rooms.values()) if (r.clients.size) r.poll(); }, 400),
       setInterval(() => this.presence(), 5000),
     );
     for (const t of this.timers) t.unref();

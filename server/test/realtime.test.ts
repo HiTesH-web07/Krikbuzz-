@@ -3,8 +3,9 @@ import { nextDelivery } from '../src/delivery';
 import { ADMIN, boot, until } from './helpers';
 
 let s: Awaited<ReturnType<typeof boot>>;
+const pushed: any[] = [];
 beforeAll(async () => {
-  s = await boot({ BALL_INTERVAL_MS: '20' });
+  s = await boot({ BALL_INTERVAL_MS: '20' }, { pushSend: async (sub: any, payload: string) => { pushed.push({ endpoint: sub.endpoint, ...JSON.parse(payload) }); throw Object.assign(new Error('gone'), { statusCode: 410 }); } });
   // Enough history that early cursors have to be served from the database, not memory.
   while ((await s.store.recordBall('demo', (st) => nextDelivery(st))).ball.seq < 700);
 }, 30_000);
@@ -66,6 +67,14 @@ describe('websocket', () => {
     c.ws.close();
   });
 
+  it('pushes a wicket to subscribers, and forgets a subscription that has expired', async () => {
+    const endpoint = 'https://fcm.googleapis.com/fcm/send/device';
+    await s.call('POST', '/api/matches/demo/push', { endpoint, keys: { p256dh: 'a', auth: 'b' } });
+    await until(() => pushed.length > 0, 10_000);
+    expect(pushed[0]).toMatchObject({ endpoint, matchId: 'demo', title: expect.stringMatching(/^WICKET! .+ is out$/) });
+    await until(async () => (await s.store.db.query('SELECT 1 FROM push_subscriptions')).length === 0);
+  });
+
   it('refuses unknown matches and bad cursors', async () => {
     await expect(s.connect(0, 'nope').opened).rejects.toThrow('404');
     await expect(s.connect(-1).opened).rejects.toThrow('400');
@@ -79,8 +88,12 @@ describe('websocket', () => {
     expect((await s.call('POST', '/api/matches/derby/simulate', { action: 'start', event: 'wicket' }, body.token)).status).toBe(200);
     await until(() => c.balls().length > 0);
     expect(c.balls()[0].wicket).not.toBeNull();
+    // Several bulk commands at once must not run past the end and start a second match.
+    await Promise.all(Array.from({ length: 6 }, () => s.call('POST', '/api/matches/derby/simulate', { balls: 60 }, body.token)));
     await until(async () => (await s.store.match('derby'))!.status === 'completed', 15_000);
+    await new Promise((r) => setTimeout(r, 300));
     expect(c.balls().at(-1).matchEnded).toBe(true);
+    expect(c.balls().at(-1).cycle).toBe(1);
     expect((await s.call('POST', '/api/matches/derby/simulate', { action: 'start' }, body.token)).status).toBe(409);
     c.ws.close();
   }, 20_000);
