@@ -18,7 +18,7 @@ export async function writeSummary(llm: Llm, s: MatchState, innings: 1 | 2): Pro
   const base = dataSummary(s, innings);
   const facts = [base.summary, ...base.highlights, QUERIES.boundaries.run(s, { innings }), QUERIES.fall_of_wickets.run(s, { innings })];
   const out = await llm.json({
-    task: 'summary', timeoutMs: 8000, maxTokens: 900,
+    task: 'summary', timeoutMs: 8000,
     system: `You write cricket innings summaries. Use only the facts given. Copy numbers exactly; never calculate or add any.
 Reply as JSON: {"summary": "2 lively sentences", "highlights": ["exactly 3 short highlights, most important first"]}`,
     user: JSON.stringify({ facts }),

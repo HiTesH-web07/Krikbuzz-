@@ -129,13 +129,26 @@ describe('moderation', () => {
       expect(ruleCheck(t), t).toBeNull();
     }
   });
-  it('uses the model for the rest, caches it, and stays open if the model is down', async () => {
-    const llm = fakeLlm(() => ({ block: true }));
+  const verdicts = (block: (m: string) => boolean) => fakeLlm((r) => ({ results: JSON.parse(r.user).map((m: any) => ({ id: m.id, block: block(m.message) })) }));
+  it('uses the model for the rest and caches it', async () => {
+    const llm = verdicts((m) => /subtle/i.test(m));
     const m = new Moderator(llm);
     expect(await m.check('subtle insult')).toMatchObject({ allowed: false, by: 'ai' });
     await m.check('Subtle  insult');
-    expect(llm.calls).toHaveLength(1);
-    expect(await new Moderator(fakeLlm(() => null)).check('hello')).toMatchObject({ allowed: true, by: 'rules-only' });
+    expect(await m.check('nice ball')).toMatchObject({ allowed: true, by: 'ai' });
+    expect(llm.calls).toHaveLength(2);
+  });
+  it('shares calls between messages and gives each its own verdict', async () => {
+    const llm = verdicts((m) => m.includes('bad'));
+    const m = new Moderator(llm);
+    const out = await Promise.all(Array.from({ length: 22 }, (_, i) => m.check(`${i % 4 ? 'good' : 'bad'} message ${i}`)));
+    expect(out.map((v) => v.allowed)).toEqual(out.map((_, i) => i % 4 !== 0));
+    expect(llm.calls.length).toBeLessThanOrEqual(4);
+  });
+  it('falls back to stricter rules when no model answers', async () => {
+    const m = new Moderator(fakeLlm(() => null));
+    expect(await m.check('Great over!')).toMatchObject({ allowed: true, by: 'rules-only' });
+    for (const t of ['You are a pathetic loser', 'tu ek number ka kutta hai']) expect(await m.check(t)).toMatchObject({ allowed: false, by: 'rules-only' });
   });
 });
 

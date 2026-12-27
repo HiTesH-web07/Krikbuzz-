@@ -25,7 +25,10 @@ const Env = z.object({
   RETAIN_CYCLES: z.coerce.number().int().min(0).default(40),
   RUN_SIMULATOR: bool.default(true),
   GEMINI_API_KEY: opt,
+  /** Gemini counts quota per model, so each job has its own and commentary cannot starve chat moderation. */
   GEMINI_MODEL: z.string().default('gemini-flash-lite-latest'),
+  GEMINI_ASK_MODEL: z.string().default('gemini-2.5-flash'),
+  GEMINI_COMMENTARY_MODEL: z.string().default('gemini-3.1-flash-lite'),
   GROQ_API_KEY: opt,
   /** Any OpenAI-compatible endpoint, e.g. OpenRouter. */
   LLM_BASE_URL: opt,

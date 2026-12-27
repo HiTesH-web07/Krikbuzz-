@@ -81,7 +81,7 @@ export class Commentator {
     let text: string | null = null;
     const reserve = b.wicket ? 0 : b.batRuns >= 4 ? 0.5 : 1.5;
     if (this.llm.enabled && this.watched(b.matchId) && this.budget.take(reserve)) {
-      const out = await this.llm.json({ task: 'commentary', system: SYSTEM, user: JSON.stringify(factsOf(b)), timeoutMs: 4000, maxTokens: 400 });
+      const out = await this.llm.json({ task: 'commentary', system: SYSTEM, user: JSON.stringify(factsOf(b)), timeoutMs: 4000 });
       const line = typeof out?.line === 'string' ? out.line.trim() : '';
       if (lineIsTrue(line, b)) text = line;
     }
