@@ -1,0 +1,40 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env: { POSTGRES_USER: krik, POSTGRES_PASSWORD: krik, POSTGRES_DB: krik }
+        ports: ['5432:5432']
+        options: --health-cmd "pg_isready -U krik" --health-interval 2s --health-retries 20
+      redis:
+        image: redis:7-alpine
+        ports: ['6379:6379']
+    env:
+      ADMIN_EMAIL: admin@example.com
+      ADMIN_PASSWORD: ci-only-password
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - name: Contract and 50-client tests on two instances
+        env:
+          DATABASE_URL: postgres://krik:krik@localhost/krik
+          REDIS_URL: redis://localhost:6379
+        run: |
+          PORT=8081 npm start & PORT=8082 npm start &
+          for p in 8081 8082; do curl -sf --retry 30 --retry-all-errors --retry-delay 1 localhost:$p/api/health; done
+          npm run test:contract -- http://localhost:8082
+          npm run loadtest -- --url http://localhost:8081,http://localhost:8082 --clients 50 --seconds 20
