@@ -7,6 +7,7 @@ export interface Command { action?: 'start' | 'ball'; event?: ForcedEvent; balls
 export interface SimOptions { intervalMs: number; retainCycles: number; rng?: Rng; log: (msg: string, err?: unknown) => void }
 
 const LOCK = 724002;
+class MatchOver extends Error {}
 
 /**
  * Bowls every live match. Only the instance holding a database lock runs it; if that
@@ -68,7 +69,12 @@ export class Simulator {
   private bowl(matchId: string): Promise<boolean> {
     const run = (this.queue.get(matchId) ?? Promise.resolve()).catch(() => {}).then(async () => {
       const event = this.forced.get(matchId);
-      const r = await this.store.recordBall(matchId, (s) => nextDelivery(s, this.opts.rng, event));
+      const r = await this.store.recordBall(matchId, (s) => {
+        // Only the demo loops. Checked under the row lock, so queued commands cannot restart a finished match.
+        if (s.complete && matchId !== 'demo') throw new MatchOver();
+        return nextDelivery(s, this.opts.rng, event);
+      }).catch((e) => { if (e instanceof MatchOver) return null; throw e; });
+      if (!r) { await this.store.setStatus(matchId, 'completed'); return true; }
       if (event) this.forced.delete(matchId);
       this.bus.publish('live', r.ball);
       this.after(r);
