@@ -6,32 +6,32 @@ import { Skeleton } from './Predict';
 export function Chat({ matchId, chat, session, onLogin }: { matchId: string; chat: ChatView[] | null; session: Session | null; onLogin: () => void }) {
   const [text, setText] = useState('');
   const [error, setError] = useState<string | null>(null);
-  const [sending, setSending] = useState(false);
-  const list = useRef<HTMLOListElement>(null);
+  const list = useRef<HTMLDivElement>(null);
   const pinned = useRef(true);
   useEffect(() => { const el = list.current; if (el && pinned.current) el.scrollTop = el.scrollHeight; }, [chat]);
 
   async function send(e: FormEvent) {
     e.preventDefault();
     if (!session) return onLogin();
-    if (!text.trim() || sending) return;
-    setSending(true); setError(null); pinned.current = true;
-    try { await api(`/matches/${matchId}/chat`, { token: session.token, body: { text } }); setText(''); }
-    catch (err) { setError((err as Error).message); }
-    finally { setSending(false); }
+    const sent = text;
+    if (!sent.trim()) return;
+    // Clear at once so the next message can be typed; put the text back if it is refused.
+    setText(''); setError(null); pinned.current = true;
+    try { await api(`/matches/${matchId}/chat`, { token: session.token, body: { text: sent } }); }
+    catch (err) { setError((err as Error).message); setText((now) => now || sent); }
   }
   return (
     <section className="card talk" aria-label="Fan chat">
       {!chat ? <Skeleton rows={4} /> : chat.length === 0 ? <p className="empty">No messages yet. Say hello to the other fans.</p> : (
-        <ol className="messages" ref={list} role="log" aria-label="Messages" tabIndex={0} onScroll={(e) => { const el = e.currentTarget; pinned.current = el.scrollHeight - el.scrollTop - el.clientHeight < 60; }}>
-          {chat.map((m) => <li key={m.id} className={m.userId === session?.user.id ? 'mine-msg' : undefined}><b>{m.name}</b><p>{m.text}</p></li>)}
-        </ol>
+        <div className="messages" ref={list} role="log" aria-label="Messages" tabIndex={0} onScroll={(e) => { const el = e.currentTarget; pinned.current = el.scrollHeight - el.scrollTop - el.clientHeight < 60; }}>
+          <ol>{chat.map((m) => <li key={m.id} className={m.userId === session?.user.id ? 'mine-msg' : undefined}><b>{m.name}</b><p>{m.text}</p></li>)}</ol>
+        </div>
       )}
       {error && <p className="error" role="alert">{error}</p>}
       <form className="compose" onSubmit={send}>
         <label className="sr" htmlFor="chat-text">Message</label>
         <input id="chat-text" value={text} onChange={(e) => setText(e.target.value)} maxLength={300} autoComplete="off" placeholder={session ? 'Say something' : 'Log in to chat'} />
-        <button type="submit" className="primary" disabled={sending}>{sending ? 'Sending' : 'Send'}</button>
+        <button type="submit" className="primary">Send</button>
       </form>
     </section>
   );

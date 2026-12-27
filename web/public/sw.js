@@ -12,7 +12,7 @@ self.addEventListener('install', (e) => {
     const assets = [...html.matchAll(/(?:src|href)="(\/[^"]+)"/g)].map((m) => m[1]);
     await cache.addAll(assets);
     for (const css of assets.filter((a) => a.endsWith('.css'))) {
-      const text = await (await cache.match(css)).text();
+      const text = await (await cache.match(css, { ignoreVary: true })).text();
       const fonts = [...text.matchAll(/url\((\/assets\/[^)]+-latin-\d+-normal[^)]*\.woff2)\)/g)].map((m) => m[1]);
       await cache.addAll(fonts);
     }
@@ -33,7 +33,7 @@ const networkFirst = async (req, name, key) => {
     if (res.ok) await cache.put(key, res.clone());
     return res;
   } catch (err) {
-    const hit = await cache.match(key);
+    const hit = await cache.match(key, { ignoreVary: true });
     if (hit) return hit;
     throw err;
   }
@@ -45,7 +45,7 @@ self.addEventListener('fetch', (e) => {
   // Only public match data is kept. Anything tied to a login goes straight to the network.
   if (/^\/api\/matches(\/[^/]+)?$/.test(url.pathname)) return e.respondWith(networkFirst(e.request, DATA, url.pathname));
   if (url.pathname.startsWith('/api/')) return;
-  e.respondWith(caches.match(e.request).then((hit) => hit || fetch(e.request).then((res) => {
+  e.respondWith(caches.match(e.request, { ignoreVary: true }).then((hit) => hit || fetch(e.request).then((res) => {
     if (res.ok && url.pathname.startsWith('/assets/')) { const copy = res.clone(); caches.open(SHELL).then((c) => c.put(e.request, copy)); }
     return res;
   })));
