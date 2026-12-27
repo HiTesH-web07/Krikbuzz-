@@ -4,7 +4,7 @@ import type { BallMessage, MatchState } from '../../shared/types';
 import { Asker, findPlayer, keywordPlan } from '../src/ai/ask';
 import { Budget, KINDS, bankLine, kindOf, lineIsTrue } from '../src/ai/commentary';
 import { grounded } from '../src/ai/guard';
-import { Moderator, ruleCheck } from '../src/ai/moderation';
+import { Moderator, resultsIn, ruleCheck } from '../src/ai/moderation';
 import { QUERIES } from '../src/ai/stats';
 import { writeSummary } from '../src/ai/summary';
 import { mulberry32, nextDelivery } from '../src/delivery';
@@ -144,6 +144,11 @@ describe('moderation', () => {
     const out = await Promise.all(Array.from({ length: 22 }, (_, i) => m.check(`${i % 4 ? 'good' : 'bad'} message ${i}`)));
     expect(out.map((v) => v.allowed)).toEqual(out.map((_, i) => i % 4 !== 0));
     expect(llm.calls.length).toBeLessThanOrEqual(4);
+  });
+  it('reads the reply shapes models have actually sent', () => {
+    const r = [{ id: 0, block: true }];
+    for (const out of [{ results: r }, r, [{ results: r }], { block: true }]) expect(resultsIn(out)).toEqual(r);
+    for (const out of [null, {}, 'x', []]) expect(resultsIn(out === 'x' ? null : out)).toEqual([]);
   });
   it('falls back to stricter rules when no model answers', async () => {
     const m = new Moderator(fakeLlm(() => null));
