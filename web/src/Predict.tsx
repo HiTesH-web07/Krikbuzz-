@@ -5,12 +5,13 @@ import { ApiError, type Session, api } from './api';
 
 export function Predict({ view, board, settled, session, onLogin }: { view: MatchView; board: LeaderRow[] | null; settled: number; session: Session | null; onLogin: () => void }) {
   const [mine, setMine] = useState<PredictionView[]>([]);
+  const [me, setMe] = useState<LeaderRow | null>(null);
   const [busy, setBusy] = useState<Bucket | null>(null);
   const [error, setError] = useState<string | null>(null);
   const token = session?.token;
   const refresh = useCallback(() => {
-    if (!token) return setMine([]);
-    api<{ predictions: PredictionView[] }>(`/matches/${view.id}/predictions`, { token }).then((r) => setMine(r.predictions)).catch(() => {});
+    if (!token) { setMine([]); setMe(null); return; }
+    api<{ predictions: PredictionView[]; standing: LeaderRow | null }>(`/matches/${view.id}/predictions`, { token }).then((r) => { setMine(r.predictions); setMe(r.standing); }).catch(() => {});
   }, [token, view.id]);
   useEffect(refresh, [refresh, settled]);
 
@@ -22,6 +23,8 @@ export function Predict({ view, board, settled, session, onLogin }: { view: Matc
   const midOver = inn.legalBalls % 6;
   const left = s.complete || (inn.lastStartedOver > 0 && midOver === 0) ? 0 : inn.lastStartedOver === 0 ? 0 : 6 - midOver;
 
+  const top = (board ?? []).slice(0, 20);
+
   async function pick(bucket: Bucket) {
     if (!next) return;
     if (!token) return onLogin();
@@ -29,6 +32,7 @@ export function Predict({ view, board, settled, session, onLogin }: { view: Matc
     try {
       const { prediction } = await api<{ prediction: PredictionView }>(`/matches/${view.id}/predictions`, { token, body: { innings: next.innings, over: next.over, bucket } });
       setMine((m) => [prediction, ...m]);
+      refresh();
     } catch (e) {
       setError((e as Error).message);
       if (e instanceof ApiError && e.status === 409) refresh();
@@ -65,8 +69,8 @@ export function Predict({ view, board, settled, session, onLogin }: { view: Matc
       )}
       <section className="card" aria-label="Leaderboard">
         <h2 className="card-head">Leaderboard</h2>
-        {!board ? <Skeleton rows={3} /> : board.length === 0 ? <p className="empty">Nobody has predicted yet. Be the first.</p> : (
-          <ol className="leaders">{board.slice(0, 20).map((r) => (
+        {!board ? <Skeleton rows={3} /> : board.length === 0 && !me ? <p className="empty">Nobody has predicted yet. Be the first.</p> : (
+          <ol className="leaders">{[...top, ...(me && !top.some((r) => r.userId === me.userId) ? [me] : [])].map((r) => (
             <li key={r.userId} className={r.userId === session?.user.id ? 'me' : undefined}><span className="rank">{r.rank}</span><span className="who">{r.name}{r.userId === session?.user.id && ' (you)'}</span><small>{r.correct} of {r.predictions} right</small><b>{r.points}<span className="sr"> points</span></b></li>
           ))}</ol>
         )}

@@ -182,7 +182,7 @@ export async function buildApp(cfg: Config, over: Overrides = {}) {
   app.get<ById>('/api/matches/:id/predictions', async (req) => {
     const user = await requireUser(req);
     await matchOr404(req.params.id);
-    return { predictions: await store.myPredictions(user.id, req.params.id) };
+    return { predictions: await store.myPredictions(user.id, req.params.id), standing: await store.standing(req.params.id, user) };
   });
   app.get<ById>('/api/matches/:id/leaderboard', async (req) => {
     await matchOr404(req.params.id);

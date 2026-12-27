@@ -113,7 +113,7 @@ export class Store {
     const rows = await this.db.query('SELECT * FROM predictions WHERE match_id = $1 AND user_id = $2 ORDER BY cycle DESC, innings DESC, over_no DESC LIMIT 20', [matchId, userId]);
     return rows.map(toPrediction);
   }
-  async leaderboard(matchId: string, limit = 50): Promise<LeaderRow[]> {
+  async leaderboard(matchId: string, limit = 500): Promise<LeaderRow[]> {
     const rows = await this.db.query(
       `SELECT p.user_id, u.name, COALESCE(SUM(p.points), 0)::int AS points,
               COUNT(*) FILTER (WHERE p.points = 10)::int AS correct,
@@ -126,6 +126,16 @@ export class Store {
       if (i === 0 || r.points !== rows[i - 1].points) rank = i + 1;
       return { rank, userId: r.user_id, name: r.name, points: r.points, correct: r.correct, predictions: r.predictions };
     });
+  }
+
+  /** One fan's own row, however far down the table they are. */
+  async standing(matchId: string, user: User): Promise<LeaderRow | null> {
+    const [r] = await this.db.query(
+      `WITH t AS (SELECT user_id, COALESCE(SUM(points), 0)::int AS points, COUNT(*) FILTER (WHERE points = 10)::int AS correct,
+                         COUNT(*) FILTER (WHERE status <> 'void')::int AS predictions
+                    FROM predictions WHERE match_id = $1 GROUP BY user_id)
+       SELECT t.*, (SELECT COUNT(*) FROM t o WHERE o.points > t.points)::int + 1 AS rank FROM t WHERE user_id = $2`, [matchId, user.id]);
+    return r ? { rank: r.rank, userId: r.user_id, name: user.name, points: r.points, correct: r.correct, predictions: r.predictions } : null;
   }
 
   // ---------- Chat ----------

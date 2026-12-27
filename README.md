@@ -63,8 +63,8 @@ Send `Authorization: Bearer <token>` where a login is needed. Errors are `{ "err
 | `GET /api/matches/:id/balls?since=<seq>` | `{balls}`, every stored ball after `seq` |
 | `WS /ws?matchId=<id>&since=<seq>` | Replays every ball after `seq`, then live. Without `since`, starts live |
 | `POST /api/matches/:id/predictions` | Login. `{innings, over, bucket}`. 409 if locked or already predicted |
-| `GET /api/matches/:id/predictions` | Login. Your recent predictions |
-| `GET /api/matches/:id/leaderboard` | `{leaderboard}` |
+| `GET /api/matches/:id/predictions` | Login. Your recent `predictions` and leaderboard `standing` |
+| `GET /api/matches/:id/leaderboard` | `{leaderboard}`, the top 500 fans |
 | `POST /api/matches/:id/chat` | Login. `{text}`. 422 if blocked, 429 over 5 messages in 10 seconds |
 | `GET /api/matches/:id/chat` | Recent messages |
 | `POST /api/matches/:id/ask` | Login. `{question}` gives `{answer, grounded, queries}` |

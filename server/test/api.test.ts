@@ -141,6 +141,18 @@ describe('predictions', () => {
   });
 });
 
+describe('leaderboard', () => {
+  it('still shows a new fan when more than 50 others have predicted', async () => {
+    const fans = await Promise.all(Array.from({ length: 60 }, (_, i) => s.signup(`Crowd ${i}`)));
+    const target = await nextOver();
+    await Promise.all(fans.map((f) => s.call('POST', '/api/matches/demo/predictions', { ...target, bucket: '0-5' }, f.token)));
+    const board = (await s.call('GET', '/api/matches/demo/leaderboard')).body.leaderboard;
+    expect(fans.every((f) => board.some((r: any) => r.userId === f.user.id))).toBe(true);
+    const mine = (await s.call('GET', '/api/matches/demo/predictions', undefined, fans[0].token)).body.standing;
+    expect(mine).toEqual(board.find((r: any) => r.userId === fans[0].user.id));
+  });
+});
+
 describe('chat', () => {
   const say = (token: string | undefined, text: string) => s.call('POST', '/api/matches/demo/chat', { text }, token);
   it('delivers a message live and keeps it', async () => {
