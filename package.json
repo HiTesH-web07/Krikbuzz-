@@ -15,8 +15,7 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:contract": "tsx scripts/contract.ts",
-    "loadtest": "tsx scripts/loadtest.ts",
-    "bank": "tsx scripts/generate-bank.ts"
+    "loadtest": "tsx scripts/loadtest.ts"
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.6.4",
