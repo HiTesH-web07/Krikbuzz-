@@ -191,7 +191,7 @@ export type LiveMessage =
   | BallMessage
   | { type: 'commentary'; matchId: string; ballSeq: number; text: string; source: CommentarySource }
   | { type: 'chat'; matchId: string; message: ChatView }
-  | { type: 'over_result'; matchId: string; cycle: number; innings: number; over: number; runs: number; bucket: Bucket }
+  | { type: 'over_result'; matchId: string; cycle: number; innings: number; over: number; runs: number }
   | { type: 'leaderboard'; matchId: string; leaderboard: LeaderRow[] }
   | ({ type: 'summary'; matchId: string } & SummaryView)
   | { type: 'presence'; matchId: string; viewers: number }
