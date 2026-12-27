@@ -1,0 +1,127 @@
+{
+  "dot": [
+    "{bowler} hits a {length} and {batter} can only find the fielder with the {shot}.",
+    "No run. {bowler} keeps {batter} quiet, a {shot} the only reply.",
+    "Tight from {bowler}. {batter} answers with a {shot} and stays put.",
+    "{batter} waits, watches, settles for a {shot}. Nothing doing.",
+    "Good discipline from {bowler}, and {batter} has no answer beyond a {shot}.",
+    "{bowler} wins that little battle. A {shot} from {batter}, no run.",
+    "{batter} looked for a gap with the {shot} and found none.",
+    "Pressure building. {bowler} gives {batter} nothing to work with.",
+    "A {shot} from {batter}, and the field closes in. No run.",
+    "{bowler} will take that. {batter} is pinned down.",
+    "Straight to the fielder. {batter} shakes the head, {bowler} walks back smiling."
+  ],
+  "run": [
+    "{batter} works it towards {zone} with a {shot} and they pick up {runs}.",
+    "A {shot} into {zone}, sharp calling, {runs} added.",
+    "{batter} finds the gap at {zone}. That's {runs}.",
+    "Smart cricket from {batter}: soft {shot}, quick feet, {runs}.",
+    "{bowler} is milked towards {zone} for {runs}.",
+    "{batter} keeps the board moving, {runs} towards {zone}.",
+    "Off they go! {batter} plays the {shot} and collects {runs}.",
+    "{runs} to {batter}, eased away towards {zone}.",
+    "{bowler} pitches it up for debate, {batter} takes {runs} with the {shot}.",
+    "No fuss from {batter}: a {shot} to {zone} for {runs}.",
+    "{batter} beats the infield at {zone}, good for {runs}."
+  ],
+  "four": [
+    "FOUR! {batter} leans into the {shot} and {zone} is just a spectator.",
+    "Cracked away! A {shot} from {batter} races through {zone} for four.",
+    "{bowler} errs and {batter} pounces, a {shot} to the {zone} boundary.",
+    "That's gorgeous. {batter} threads the {shot} past {zone} for four.",
+    "No need to run for those! {batter} pierces {zone} with the {shot}.",
+    "Four more to {batter}. {bowler} watches the {shot} disappear through {zone}.",
+    "Timing, placement, boundary. {batter} finds {zone} with the {shot}.",
+    "{batter} cashes in on {bowler} with a {shot} that scorches past {zone}.",
+    "Bang! The {shot} from {batter} beats {zone} all the way to the rope.",
+    "{bowler} hands on hips. {batter} has just carved four through {zone}."
+  ],
+  "six": [
+    "SIX! {batter} launches the {shot} way over {zone}.",
+    "That is enormous! {batter} sends {bowler} sailing over {zone}.",
+    "Up, up and gone. A {shot} from {batter} clears {zone} for six.",
+    "{batter} picks the {length} early and deposits it beyond {zone}.",
+    "Into orbit! {bowler} can only turn and watch that {shot} from {batter}.",
+    "Clean as you like. {batter} plays the {shot} over {zone} for six.",
+    "{bowler} misses the mark and {batter} makes it hurt, six over {zone}.",
+    "Maximum! {batter} gets every bit of that {shot}.",
+    "What a hit from {batter}! {zone} never had a chance.",
+    "{batter} frees the arms and {bowler} disappears over the {zone} rope."
+  ],
+  "wide": [
+    "Wide. {bowler} loses the line and {team} get a freebie.",
+    "{bowler} sprays it too far across. Arms out from the umpire.",
+    "Too wide from {bowler}, and {team} will happily accept.",
+    "That one got away from {bowler}. Wide called.",
+    "{bowler} strays, and it goes down as a wide to {team}.",
+    "Radar trouble for {bowler}. It's a wide.",
+    "A gift for {team}: {bowler} fires it past the tramline.",
+    "{bowler} has to bowl that again. Wide ball."
+  ],
+  "noball": [
+    "No-ball! {bowler} has overstepped, and a free hit is coming.",
+    "The siren goes. {bowler} is over the line, free hit next for {team}.",
+    "{bowler} drags the front foot too far. No-ball, and {team} smell blood.",
+    "Costly from {bowler}: a no-ball, with a free hit to follow.",
+    "Over the line goes {bowler}. {team} have a free swing next.",
+    "That's a no-ball. {bowler} knows it, and so does {batter}.",
+    "{bowler} oversteps. The free hit signal is up."
+  ],
+  "bye": [
+    "Past everything! {batter} misses the {shot} and {runs} come as byes.",
+    "It beats the bat and the keeper. {runs}, all byes.",
+    "{bowler} beats {batter}, but {runs} slip away behind the stumps.",
+    "No bat on that, but they scamper through anyway. Byes: {runs}.",
+    "The keeper can't gather and {team} steal {runs} in byes.",
+    "{batter} swings and misses, and {team} still get {runs}. Byes signalled."
+  ],
+  "legbye": [
+    "Off the pads and away, {runs} in leg byes.",
+    "{batter} misses the {shot}, it hits the pad, and they take {runs}. Leg byes.",
+    "Leg byes. {bowler} beats the bat but {team} pinch {runs}.",
+    "It clips the pad of {batter} and they hustle through. Leg byes: {runs}.",
+    "No bat involved there. {runs} to {team} off the pad.",
+    "{bowler} raps the pad, and {runs} go down as leg byes."
+  ],
+  "bowled": [
+    "BOWLED! {bowler} crashes through {out} and the stumps are a mess.",
+    "Timber! {out} aims a {shot} at {bowler} and misses. {score}.",
+    "Through the gate! {bowler} knocks over {out}.",
+    "{out} plays the {shot}, hears the rattle, and starts walking. {score}.",
+    "{bowler} hits the target and {out} is on the way back.",
+    "Cleaned up! {out} has no answer to {bowler}. {score}.",
+    "The bails are flying! {bowler} gets rid of {out}."
+  ],
+  "caught": [
+    "OUT! {out} goes for the {shot} and {fielder} holds on. {score}.",
+    "In the air... and taken! {fielder} sends {out} back.",
+    "{out} can't keep the {shot} down and {fielder} makes no mistake.",
+    "Safe hands from {fielder}, and {out} has to go. {score}.",
+    "{bowler} gets the breakthrough! {out} is caught attempting the {shot}.",
+    "Skied, and pouched by {fielder}. End of the road for {out}.",
+    "Gone! {out} picks out {fielder} with the {shot}. {score}."
+  ],
+  "lbw": [
+    "Plumb! {out} is trapped in front by {bowler}. {score}.",
+    "Up goes the finger! {bowler} has {out} lbw.",
+    "{out} misses the {shot}, the pad is in the way, and that's lbw.",
+    "Huge appeal, and given! {out} is lbw to {bowler}. {score}.",
+    "Struck in front of the stumps. {out} has to go, lbw to {bowler}.",
+    "{bowler} pins {out} on the pad and the umpire agrees. {score}."
+  ],
+  "stumped": [
+    "Stumped! {out} wanders out and {fielder} whips off the bails.",
+    "Lightning from {fielder}! {out} is stumped off {bowler}. {score}.",
+    "{bowler} draws {out} forward and {fielder} does the rest. Stumped!",
+    "{out} is out of the crease and out of luck. {fielder} completes the stumping.",
+    "Superb glovework by {fielder}, and {out} is stumped. {score}."
+  ],
+  "runout": [
+    "RUN OUT! {fielder} is too sharp and {out} is short. {score}.",
+    "Disaster in the middle! {out} is run out by {fielder}.",
+    "There was never a run there. {fielder} pounces and {out} has to go.",
+    "{fielder} swoops, throws, and {out} is well short. {score}.",
+    "A mix-up, and {out} pays for it. Run out by {fielder}."
+  ]
+}
