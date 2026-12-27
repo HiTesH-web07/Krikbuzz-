@@ -92,6 +92,10 @@ class Room {
       await drained(c.ws);
     }
     for (const e of this.ring) if (e.seq > c.cursor) { c.ws.send(e.json); c.cursor = e.seq; }
+    // Commentary written while the client was loading would otherwise be lost to it.
+    for (const e of this.ring.slice(-8)) if (since !== null && e.seq <= since && e.ball.commentary) {
+      send(c, JSON.stringify({ type: 'commentary', matchId: this.id, ballSeq: e.seq, text: e.ball.commentary, source: e.ball.commentarySource! } satisfies LiveMessage));
+    }
     c.live = true;
   }
 }

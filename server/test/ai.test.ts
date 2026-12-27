@@ -162,5 +162,10 @@ describe('innings summary', () => {
     expect(fallback.highlights).toHaveLength(3);
     const good = await writeSummary(fakeLlm(() => ({ summary: `They made ${done.innings[0].runs}.`, highlights: ['a', 'b', 'c'] })), done, 1);
     expect(good.source).toBe('ai');
+    expect(good.summary).toMatch(/need \d+ to win\.$/);
+    // Seen live: every number was right, but the side batting first was described as chasing.
+    for (const summary of [`They made ${done.innings[0].runs} in the chase.`, 'They need just one run to win.', 'A fine victory.']) {
+      expect((await writeSummary(fakeLlm(() => ({ summary, highlights: ['a', 'b', 'c'] })), done, 1)).source, summary).toBe('data');
+    }
   });
 });

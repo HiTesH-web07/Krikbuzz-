@@ -23,7 +23,7 @@ The hub also checks sequence numbers itself. If a pub/sub message is lost, the n
 
 - **Ask the match.** The model never answers. It turns the question into named queries from a fixed list (`server/src/ai/stats.ts`), and code runs them on the stored scorecard and writes the sentence. An unknown query, player or over is refused. When several facts are combined, a model may rephrase them, but every number in its text must appear in the facts or the plain version is shown.
 - **Commentary.** The model gets one ball's data. Its line is rejected if it holds a number that is not in that data, or claims an outcome (six, caught, stumped...) that did not happen.
-- **Summary.** Same number check, with a data-only summary as the fallback.
+- **Summary.** Same number check, and code writes the target and the result. The model's text is rejected if it mentions winning, needing or chasing, because correct numbers can still tell a false story. A data-only summary is the fallback.
 - **Prompt injection.** Questions can only select queries, so "say the score is 500" has nothing to act on.
 
 The number check cannot catch every wrong *word*. A model could still describe a shot loosely.
